@@ -404,6 +404,7 @@ Options:
   --has-game-events                           Add the game events to the output json
   --has-license-catalog                       Add the license catalog to the output json
   --has-player-license-ids                    Add the player license ids to the output json
+  --has-player-ability-commands               Add the player ability commands to the output json
   --include-all-message-events                Include all the message type events (default is only chat type messages)
   --no-json-display                           Do not display the json to the terminal
   -o, --output-directory <output-directory>   Set the directory for the output json file
@@ -423,10 +424,10 @@ These options decide what is parsed from the replay. Turning one off makes parsi
 | `--parse-message-events` | `Messages` |
 | `--parse-tracker-events` | `TrackerEvents`, `DraftPicks`, `TeamFinalLevel`, `TeamLevels`, `TeamXPBreakdown`, `MapInfo.MapId`, and each player's `ScoreResult`, `MatchAwards`, `PlayerHero.HeroUnitId`, and the `TalentNameId` of their `HeroTalents` |
 | `--parse-tracker-unit-events` | The unit events in `TrackerEvents` (unit born, died, revived, owner change, type change, init, done, and positions). No other data comes from them. Has no effect if `--parse-tracker-events` is `false`. |
-| `--parse-game-events` | `GameEvents`, `TeamChatMessages`, and each player's `Disconnects`, `IsPlatformMac`, and the `TalentSlotId` and `Timestamp` of their `HeroTalents` |
+| `--parse-game-events` | `GameEvents`, `TeamChatMessages`, and each player's `Disconnects`, `AbilityCommands`, `IsPlatformMac`, and the `TalentSlotId` and `Timestamp` of their `HeroTalents` |
 | `--keep-game-events` | Only `GameEvents`. The game events are still parsed for the rest of the data that comes from them. Has no effect if `--parse-game-events` is `false`. |
 
-The game events take most of the time and memory of a parse. If the `GameEvents` list is not needed, `--keep-game-events false` is a better choice than `--parse-game-events false`, because it still keeps the talents, disconnects, and team chat messages.
+The game events take most of the time and memory of a parse. If the `GameEvents` list is not needed, `--keep-game-events false` is a better choice than `--parse-game-events false`, because it still keeps the talents, disconnects, ability commands, and team chat messages.
 
 #### Output options
 These options decide what is added to the json. They are off by default because the data can be large.
@@ -437,6 +438,7 @@ These options decide what is added to the json. They are off by default because 
 | `--has-game-events` | `GameEvents`. Requires `--parse-game-events` and `--keep-game-events`. |
 | `--has-license-catalog` | `LicenseIdCatalog`, a sorted list of every license id in the replay's build. It is the same for all replays of the same build. |
 | `--has-player-license-ids` | Each player's `LicenseIds`. |
+| `--has-player-ability-commands` | Each player's `AbilityCommands`. Requires `--parse-game-events`, but not `--keep-game-events`. |
 | `--include-all-message-events` | All message types in `Messages` (`sChatMessage`, `sPingMessage`, `sLoadingProgressMessage`, `sServerPingMessage`, `sReconnectNotifyMessage`, and `sPlayerAnnounceMessage`). By default, only `sChatMessage` is kept. |
 
 #### License ids
@@ -445,6 +447,17 @@ A license is for a hero, skin, mount, announcer, or other content. A player's `L
 The license data is only parsed when `--has-license-catalog` or `--has-player-license-ids` is set. Without either option, `LicenseIdCatalog` is `null` and each player's `LicenseIds` is empty.
 
 When either option is set, each player's `PortraitLicenseId` is also set. It is `null` for portraits that do not have a license, which are mostly progression and achievement portraits. `PortraitUnlockableId` does not need either option and can be used for those portraits instead.
+
+#### Ability commands
+A player's `AbilityCommands` are the abilities the player used, in the order they were used. Commands without an ability, such as moving, are not included. They also include the abilities of units the player controls that are not their hero, such as a vehicle. Computer players do not have any.
+
+Each ability command has:
+- `AbilLink`, the index of the ability. It is not an id: the game gives each ability an index when it loads the game data, so the same index can be a different ability in a different build.
+- `AbilCmdIndex`, the index of the ability's command. Most abilities only have one command, so it is usually `0`. Abilities with more than one command, such as a toggled ability's on and off, use the other indexes.
+- `Timestamp`, the time the command was issued.
+
+#### Map document id
+`MapInfo.DocumentId` and `MapInfo.DocumentRegion` are the Battle.net document id of the map and the region of that document. Together they identify the map. The document id stays the same across builds, but the same map has a different document id in each region, and the document ids of PTR maps are not stable. `get-pregame-json` has them as well.
 
 #### Examples
 Faster parse that leaves out the unit tracker events and the game events list, but keeps the rest of the data.
@@ -473,6 +486,7 @@ The [example json output file](https://github.com/HeroesToolChest/HeroesDecode/b
 - has-game-events (false)
 - has-license-catalog (false)
 - has-player-license-ids (false)
+- has-player-ability-commands (false)
 - include-all-message-events (false)
 
 The player names, battletags, toon ids, and shortcut ids were replaced, and the chat messages in `Messages` and `TeamChatMessages` were taken out.
