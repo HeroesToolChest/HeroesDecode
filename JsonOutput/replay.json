@@ -17,7 +17,9 @@
     "MapSize": {
       "X": 0,
       "Y": 216
-    }
+    },
+    "DocumentId": 243574,
+    "DocumentRegion": "us"
   },
   "GameMode": "stormLeague",
   "GameSpeed": "faster",
@@ -114,6 +116,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -355,6 +358,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -548,6 +552,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -739,6 +744,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -925,6 +931,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -1113,6 +1120,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -1368,6 +1376,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -1861,6 +1870,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -2152,6 +2162,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {
@@ -2409,6 +2420,7 @@
         }
       ],
       "Disconnects": [],
+      "AbilityCommands": [],
       "LicenseIds": [],
       "ScoreResult": {
         "MiscellaneousScoreResultEvents": {

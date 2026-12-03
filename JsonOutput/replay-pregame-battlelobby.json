@@ -9,7 +9,9 @@
   "MapInfo": {
     "MapLink": "GardenOfTerror",
     "MapId": "HauntedWoods",
-    "MapTitle": "Garden of Terror"
+    "MapTitle": "Garden of Terror",
+    "DocumentId": 243574,
+    "DocumentRegion": "us"
   },
   "GameMode": "stormLeague",
   "GameSpeed": "faster",

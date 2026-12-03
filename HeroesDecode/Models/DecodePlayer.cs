@@ -58,6 +58,8 @@ public sealed class DecodePlayer
 
     public List<DecodePlayerDisconnect> Disconnects { get; set; } = [];
 
+    public List<AbilityCommand> AbilityCommands { get; set; } = [];
+
     public IList<long> LicenseIds { get; set; } = [];
 
     public ScoreResult? ScoreResult { get; set; }

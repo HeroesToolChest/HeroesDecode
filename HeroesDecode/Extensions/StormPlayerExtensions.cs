@@ -36,6 +36,7 @@ public static class StormPlayerExtensions
                 MatchAwards = stormPlayer.MatchAwards?.ToList(),
                 HeroTalents = [.. stormPlayer.Talents],
                 Disconnects = [.. stormPlayer.PlayerDisconnects.Select(x => x.ToDecodePlayerDisconnect())],
+                AbilityCommands = [.. stormPlayer.AbilityCommands],
                 LicenseIds = [.. stormPlayer.LicenseIds],
                 ScoreResult = stormPlayer.ScoreResult,
             };

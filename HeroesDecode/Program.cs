@@ -92,6 +92,13 @@ Option<bool> hasPlayerLicenseIdsOption = new("--has-player-license-ids")
     Required = false,
 };
 
+Option<bool> hasPlayerAbilityCommandsOption = new("--has-player-ability-commands")
+{
+    Description = "Add the player ability commands to the output json",
+    DefaultValueFactory = _ => false,
+    Required = false,
+};
+
 Option<bool> includeAllMessageEventsOption = new("--include-all-message-events")
 {
     Description = "Include all the message type events (default is only chat type messages)",
@@ -130,6 +137,7 @@ Command getReplayAsJsonCommand = new("get-json", "Get the data from the replay a
     hasGameEventsOption,
     hasLicenseCatalogOption,
     hasPlayerLicenseIdsOption,
+    hasPlayerAbilityCommandsOption,
     includeAllMessageEventsOption,
     noJsonDisplayOption,
     jsonOuputDirectoryOption,
@@ -167,6 +175,7 @@ getReplayAsJsonCommand.SetAction(async (parseResult, cancellationToken) =>
     bool hasGameEvents = parseResult.GetValue(hasGameEventsOption);
     bool hasLicenseCatalog = parseResult.GetValue(hasLicenseCatalogOption);
     bool hasPlayerLicenseIds = parseResult.GetValue(hasPlayerLicenseIdsOption);
+    bool hasPlayerAbilityCommands = parseResult.GetValue(hasPlayerAbilityCommandsOption);
     bool includeAllMessageEvents = parseResult.GetValue(includeAllMessageEventsOption);
     bool noJsonDisplay = parseResult.GetValue(noJsonDisplayOption);
     string? jsonOuputDirectory = parseResult.GetValue(jsonOuputDirectoryOption);
@@ -191,6 +200,7 @@ getReplayAsJsonCommand.SetAction(async (parseResult, cancellationToken) =>
                 HasGameEvents = hasGameEvents,
                 HasLicenseCatalog = hasLicenseCatalog,
                 HasPlayerLicenseIds = hasPlayerLicenseIds,
+                HasPlayerAbilityCommands = hasPlayerAbilityCommands,
                 IncludeAllMessageEvents = includeAllMessageEvents,
                 NoJsonDislay = noJsonDisplay,
                 OutputDirectory = jsonOuputDirectory,
@@ -367,6 +377,12 @@ static async Task JsonParse(string replayPath, ParseOptions parseOptions, JsonAd
     {
         foreach (DecodePlayer player in jsonReplay.Players.Concat(jsonReplay.Observers))
             player.LicenseIds = [];
+    }
+
+    if (!jsonAdditonalOptions.HasPlayerAbilityCommands)
+    {
+        foreach (DecodePlayer player in jsonReplay.Players.Concat(jsonReplay.Observers))
+            player.AbilityCommands = [];
     }
 
     if (!jsonAdditonalOptions.IncludeAllMessageEvents)

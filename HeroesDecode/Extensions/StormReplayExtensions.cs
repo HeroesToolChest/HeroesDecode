@@ -34,6 +34,8 @@ public static class StormReplayExtensions
                 MapName = stormReplay.MapInfo.MapName,
                 MapSize = stormReplay.MapInfo.MapSize,
                 MapId = stormReplay.MapInfo.MapId,
+                DocumentId = stormReplay.MapInfo.DocumentId,
+                DocumentRegion = stormReplay.MapInfo.DocumentRegion,
             },
                 DraftPicks = [.. stormReplay.DraftPicks.Select(x => x.ToDecodeDraftPick())],
                 Messages = [.. stormReplay.Messages.Select(x => x.ToDecodeMessage())],

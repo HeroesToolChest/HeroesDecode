@@ -10,6 +10,8 @@ public sealed class JsonAdditonalOptions
 
     public bool HasPlayerLicenseIds { get; set; }
 
+    public bool HasPlayerAbilityCommands { get; set; }
+
     public bool IncludeAllMessageEvents { get; set; }
 
     public bool NoJsonDislay { get; set; }

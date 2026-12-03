@@ -21,6 +21,8 @@ internal static class StormReplayPregameExtensions
                 MapId = stormReplayPregame.MapId,
                 MapLink = stormReplayPregame.MapLink,
                 MapTitle = stormReplayPregame.MapTitle,
+                DocumentId = stormReplayPregame.MapDocumentId,
+                DocumentRegion = stormReplayPregame.MapDocumentRegion,
             },
                 ObserversCount = stormReplayPregame.PlayersObserversCount,
                 PlayersAndAICount = stormReplayPregame.PlayersCount,
