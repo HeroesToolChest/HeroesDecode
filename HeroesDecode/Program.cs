@@ -1,4 +1,4 @@
-﻿// options
+// options
 Option<string> replayPathOption = new("--replay-path", "-p")
 {
     Description = "File path of a Heroes of the Storm .StormReplay file or a directory",
@@ -59,7 +59,7 @@ Option<bool> parseGameEventsOption = new("--parse-game-events")
 
 Option<bool> keepGameEventsOption = new("--keep-game-events")
 {
-    Description = "Keep the game events after parsing; if false, they are still parsed for the data that comes from them, but are not kept",
+    Description = "Keep the game events after parsing; if false, they are still parsed for the data that comes from them, but are not kept; only applies with --has-game-events",
     DefaultValueFactory = _ => true,
     Required = false,
 };
@@ -188,7 +188,7 @@ getReplayAsJsonCommand.SetAction(async (parseResult, cancellationToken) =>
             {
                 AllowPTR = true,
                 ShouldParseGameEvents = parseGameEvents,
-                ShouldKeepGameEvents = keepGameEvents,
+                ShouldKeepGameEvents = keepGameEvents && hasGameEvents,
                 ShouldParseTrackerEvents = parseTrackerEvents,
                 ShouldParseTrackerUnitEvents = parseTrackerUnitEvents,
                 ShouldParseMessageEvents = parseMessageEvents,
@@ -345,6 +345,7 @@ static void Parse(string replayPath, bool onlyResult)
         AllowPTR = true,
         ShouldParseTrackerEvents = true,
         ShouldParseGameEvents = true,
+        ShouldKeepGameEvents = false,
         ShouldParseMessageEvents = true,
     });
 
@@ -362,13 +363,7 @@ static async Task JsonParse(string replayPath, ParseOptions parseOptions, JsonAd
 
     JsonResultLine(stormReplayResult);
 
-    DecodeReplay jsonReplay = stormReplayResult.Replay.ToDecodeReplay();
-
-    if (!jsonAdditonalOptions.HasTrackerEvents)
-        jsonReplay.TrackerEvents.Clear();
-
-    if (!jsonAdditonalOptions.HasGameEvents)
-        jsonReplay.GameEvents.Clear();
+    DecodeReplay jsonReplay = stormReplayResult.Replay.ToDecodeReplay(jsonAdditonalOptions.HasTrackerEvents, jsonAdditonalOptions.HasGameEvents);
 
     if (!jsonAdditonalOptions.HasLicenseCatalog)
         jsonReplay.LicenseIdCatalog = null;

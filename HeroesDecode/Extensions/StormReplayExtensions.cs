@@ -4,7 +4,7 @@ public static class StormReplayExtensions
 {
     extension(StormReplay stormReplay)
     {
-        public DecodeReplay ToDecodeReplay()
+        public DecodeReplay ToDecodeReplay(bool includeTrackerEvents = true, bool includeGameEvents = true)
         {
             return new()
             {
@@ -42,8 +42,8 @@ public static class StormReplayExtensions
                 TeamChatMessages = [.. stormReplay.TeamChatMessages.Select(x => x.ToDecodeTeamChatMessage())],
                 Players = [.. stormReplay.StormPlayers.Select(x => x.ToDecodePlayer())],
                 Observers = [.. stormReplay.StormObservers.Select(x => x.ToDecodePlayer())],
-                TrackerEvents = [.. stormReplay.TrackerEvents.Select(x => x.ToDecodeTrackerEvent())],
-                GameEvents = [.. stormReplay.GameEvents.Select(x => x.ToDecodeGameEvents())],
+                TrackerEvents = includeTrackerEvents ? [.. stormReplay.TrackerEvents.Select(x => x.ToDecodeTrackerEvent())] : [],
+                GameEvents = includeGameEvents ? [.. stormReplay.GameEvents.Select(x => x.ToDecodeGameEvents())] : [],
                 IsBattleLobbyParsed = stormReplay.IsBattleLobbyPlayerInfoParsed,
                 DisabledHeroes = [.. stormReplay.DisabledHeroes],
                 LicenseIdCatalog = stormReplay.LicenseIdCatalog?.Order().ToList(),
