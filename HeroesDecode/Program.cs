@@ -340,6 +340,9 @@ static async Task ParseBattlelobbyPath(string battlelobbyPath, Func<string, Task
 
 static void Parse(string replayPath, bool onlyResult)
 {
+    // may be parsing multiple replays, so clear the result of the previous one
+    _failed = false;
+
     StormReplayResult stormReplayResult = StormReplay.Parse(replayPath, new ParseOptions()
     {
         AllowPTR = true,
@@ -568,7 +571,9 @@ static void StormTeamDisplay(StormReplay replay, IEnumerable<StormPlayer> player
                         partyRedUsed = true;
                     }
 
-                    partyPlayers.Add(player.PartyValue.Value, partyIcon!.Value);
+                    // observers can be in a party, but do not have a party icon
+                    if (partyIcon.HasValue)
+                        partyPlayers.Add(player.PartyValue.Value, partyIcon.Value);
                 }
             }
 
@@ -938,7 +943,9 @@ static void PregameStormTeamDisplay(StormReplayPregame replay, IEnumerable<Prega
                         }
                     }
 
-                    partyPlayers.Add(player.PartyValue.Value, partyIcon!.Value);
+                    // observers, or a custom game with more parties than icons, do not have a party icon
+                    if (partyIcon.HasValue)
+                        partyPlayers.Add(player.PartyValue.Value, partyIcon.Value);
                 }
             }
 

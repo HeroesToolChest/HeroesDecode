@@ -54,6 +54,20 @@ public class ReplayCommandTests
     }
 
     [TestMethod]
+    public async Task ObserverInPartyTest()
+    {
+        CliResult result = await CliRunner.RunAsync("-p", TestFiles.ObserverPartyReplay);
+
+        string[] observerPlayers = [.. result.Lines.SkipWhile(x => x != "Observers").Where(x => x.Contains("Player: "))];
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+        Assert.IsNotEmpty(observerPlayers);
+
+        // observers do not have a party icon
+        Assert.IsTrue(observerPlayers.All(x => x.StartsWith("[-]", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
     public async Task TalentsAndStatsHiddenByDefaultTest()
     {
         CliResult result = await CliRunner.RunAsync("-p", TestFiles.AIReplay);
@@ -124,6 +138,23 @@ public class ReplayCommandTests
         Assert.HasCount(2, results);
         Assert.Contains("Success [first.StormReplay] [2.47.0.75589]", results);
         Assert.Contains("TryMeMode [second.StormReplay] [2.55.17.98025]", results);
+    }
+
+    [TestMethod]
+    public async Task DirectoryShowsPlayersAfterInvalidReplayTest()
+    {
+        using TempDirectory directory = new();
+
+        // the enumeration order is not guaranteed, so have an invalid replay on both sides of the valid one
+        directory.CreateInvalidFile("a.StormReplay");
+        directory.CopyFile(TestFiles.AIReplay, "b.StormReplay");
+        directory.CreateInvalidFile("c.StormReplay");
+
+        CliResult result = await CliRunner.RunAsync("-p", directory.FullPath);
+
+        Assert.HasCount(2, result.Lines.Where(x => x == "Exception"));
+        Assert.HasCount(1, result.Lines.Where(x => x == "Team Blue (Winner)"));
+        Assert.HasCount(10, result.Lines.Where(x => x.Contains("Hero Name: ")));
     }
 
     [TestMethod]

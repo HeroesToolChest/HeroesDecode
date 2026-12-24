@@ -8,6 +8,9 @@ internal static class TestFiles
     // sandbox game, one player and one observer, both with chat messages
     public static string ObserverReplay { get; } = Path.Combine(AppContext.BaseDirectory, "Replays", "ObserversTeamChat1.StormR");
 
+    // custom game with bans, has observers that are in a party
+    public static string ObserverPartyReplay { get; } = Path.Combine(AppContext.BaseDirectory, "Replays", "CustomHGC2018BattlefieldofEternity1_68509.StormR");
+
     // ARAM game, has a party on team blue
     public static string AramBattlelobby { get; } = Path.Combine(AppContext.BaseDirectory, "BattleLobbys", "replay.server.ARAM2_93640.battlelobby");
 
