@@ -399,7 +399,7 @@ Options:
   --parse-tracker-events                      Allow the parsing of tracker events [default: true]
   --parse-tracker-unit-events                 Allow the parsing of tracker unit events [default: true]
   --parse-game-events                         Allow the parsing of the game events [default: true]
-  --keep-game-events                          Keep the game events after parsing; if false, they are still parsed for the data that comes from them, but are not kept [default: true]
+  --keep-game-events                          Keep the game events after parsing; if false, they are still parsed for the data that comes from them, but are not kept; only applies with --has-game-events [default: true]
   --has-tracker-events                        Add the tracker events to the output json
   --has-game-events                           Add the game events to the output json
   --has-license-catalog                       Add the license catalog to the output json
@@ -425,9 +425,9 @@ These options decide what is parsed from the replay. Turning one off makes parsi
 | `--parse-tracker-events` | `TrackerEvents`, `DraftPicks`, `TeamFinalLevel`, `TeamLevels`, `TeamXPBreakdown`, `MapInfo.MapId`, and each player's `ScoreResult`, `MatchAwards`, `PlayerHero.HeroUnitId`, and the `TalentNameId` of their `HeroTalents` |
 | `--parse-tracker-unit-events` | The unit events in `TrackerEvents` (unit born, died, revived, owner change, type change, init, done, and positions). No other data comes from them. Has no effect if `--parse-tracker-events` is `false`. |
 | `--parse-game-events` | `GameEvents`, `TeamChatMessages`, and each player's `Disconnects`, `AbilityCommands`, `IsPlatformMac`, and the `TalentSlotId` and `Timestamp` of their `HeroTalents` |
-| `--keep-game-events` | Only `GameEvents`. The game events are still parsed for the rest of the data that comes from them. Has no effect if `--parse-game-events` is `false`. |
+| `--keep-game-events` | Only `GameEvents`. The game events are still parsed for the rest of the data that comes from them. Has no effect if `--parse-game-events` is `false`, or without `--has-game-events`, as the game events are then never kept. |
 
-The game events take most of the time and memory of a parse. If the `GameEvents` list is not needed, `--keep-game-events false` is a better choice than `--parse-game-events false`, because it still keeps the talents, disconnects, ability commands, and team chat messages.
+The game events take most of the time and memory of a parse. If the `GameEvents` list is not needed, leave out `--has-game-events` rather than using `--parse-game-events false`, because it still keeps the talents, disconnects, ability commands, and team chat messages.
 
 #### Output options
 These options decide what is added to the json. They are off by default because the data can be large.
@@ -521,6 +521,18 @@ dotnet-heroes-decode get-pregame-json --battlelobby-path "C:\Users\<USER>\AppDat
 ```
 
 The [example json output file](https://github.com/HeroesToolChest/HeroesDecode/blob/main/JsonOutput/replay-pregame-battlelobby.json) is from the `replay.server.battlelobby` file of the same match as the `get-json` example and was generated with the default options. The player names, battletags, toon ids, and shortcut ids were replaced in the same way.
+
+## Exit codes
+The exit codes are the same for all commands.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | All files were parsed. |
+| `1` | A file or directory was not found, a directory has no files to parse, a file could not be parsed (a result of `Exception`), or the command line options are not valid. |
+
+If `--replay-path` is a directory, the exit code is `1` if any of the replays could not be parsed. The rest of the replays are still parsed.
+
+A replay that was parsed but is not a regular completed game, such as one with a result of `Incomplete` or `TryMeMode`, has an exit code of `0`.
 
 ## Developing
 To build and compile the code, it is recommended to use the latest version of [Visual Studio 2026 or Visual Studio Code](https://visualstudio.microsoft.com/downloads/).
