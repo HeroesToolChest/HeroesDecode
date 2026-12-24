@@ -85,6 +85,7 @@ public class PregameCommandTests
 
         CliResult result = await CliRunner.RunAsync(command, "-p", directory.FullPath);
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.AreEqual("No file found.", result.Output.Trim());
     }
 
@@ -96,6 +97,7 @@ public class PregameCommandTests
 
         CliResult result = await CliRunner.RunAsync("pregame", "-p", filePath);
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.AreEqual("Exception", result.Lines[0]);
         Assert.DoesNotContain("Game Mode: ", result.Output);
     }

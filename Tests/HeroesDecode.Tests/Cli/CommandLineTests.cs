@@ -42,6 +42,18 @@ public class CommandLineTests
     }
 
     [TestMethod]
+    [DataRow(new string[] { })]
+    [DataRow(new[] { "get-json" })]
+    public async Task UnusualGameIsNotFailureTest(string[] command)
+    {
+        // the replay is parsed, but has a status of TryMeMode
+        CliResult result = await CliRunner.RunAsync([.. command, "-p", TestFiles.ObserverReplay]);
+
+        Assert.AreEqual("TryMeMode", result.Lines[0]);
+        Assert.AreEqual(0, result.ExitCode);
+    }
+
+    [TestMethod]
     public async Task UnknownOptionTest()
     {
         CliResult result = await CliRunner.RunAsync("-p", TestFiles.AIReplay, "--not-an-option");
@@ -61,6 +73,7 @@ public class CommandLineTests
 
         CliResult result = await CliRunner.RunAsync([.. command, "-p", directory.GetPath("missing")]);
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.AreEqual("No file or directory found.", result.Output.Trim());
     }
 }

@@ -270,13 +270,15 @@ rootCommand.SetAction(async (parseResult, cancellationToken) =>
 
 ParseResult parseResult = rootCommand.Parse(args);
 
-return await parseResult.InvokeAsync();
+int exitCode = await parseResult.InvokeAsync();
+
+return exitCode == 0 ? _exitCode : exitCode;
 
 static async Task ParseFilePath(string replayPath, Func<string, Task> parse)
 {
     string? fileName = Path.GetFileName(replayPath);
     string? topDirectory = Path.GetDirectoryName(replayPath);
-    if (!string.IsNullOrWhiteSpace(fileName) && !string.IsNullOrWhiteSpace(topDirectory) && fileName == "[last]")
+    if (fileName == "[last]" && Directory.Exists(topDirectory))
     {
         string? lastFile = new DirectoryInfo(topDirectory).GetFiles("*.StormReplay").OrderByDescending(x => x.LastWriteTimeUtc).FirstOrDefault()?.FullName;
         if (string.IsNullOrWhiteSpace(lastFile))
@@ -284,6 +286,7 @@ static async Task ParseFilePath(string replayPath, Func<string, Task> parse)
             Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("No file found.");
             Console.ResetColor();
+            _exitCode = 1;
         }
         else
         {
@@ -296,10 +299,23 @@ static async Task ParseFilePath(string replayPath, Func<string, Task> parse)
     }
     else if (Directory.Exists(replayPath))
     {
+        bool hasReplay = false;
+
         foreach (string? replayFile in Directory.EnumerateFiles(replayPath, "*.StormReplay", SearchOption.AllDirectories))
         {
             if (!string.IsNullOrEmpty(replayFile) && File.Exists(replayFile))
+            {
+                hasReplay = true;
                 await parse(replayFile);
+            }
+        }
+
+        if (!hasReplay)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("No file found.");
+            Console.ResetColor();
+            _exitCode = 1;
         }
     }
     else
@@ -307,6 +323,7 @@ static async Task ParseFilePath(string replayPath, Func<string, Task> parse)
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine("No file or directory found.");
         Console.ResetColor();
+        _exitCode = 1;
     }
 }
 
@@ -328,6 +345,7 @@ static async Task ParseBattlelobbyPath(string battlelobbyPath, Func<string, Task
             Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("No file found.");
             Console.ResetColor();
+            _exitCode = 1;
         }
     }
     else
@@ -335,6 +353,7 @@ static async Task ParseBattlelobbyPath(string battlelobbyPath, Func<string, Task
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine("No file or directory found.");
         Console.ResetColor();
+        _exitCode = 1;
     }
 }
 
@@ -352,6 +371,9 @@ static void Parse(string replayPath, bool onlyResult)
         ShouldParseMessageEvents = true,
     });
 
+    if (stormReplayResult.Status == StormReplayParseStatus.Exception)
+        _exitCode = 1;
+
     ResultLine(stormReplayResult, replayPath);
 
     if (!onlyResult)
@@ -363,6 +385,9 @@ static void Parse(string replayPath, bool onlyResult)
 static async Task JsonParse(string replayPath, ParseOptions parseOptions, JsonAdditonalOptions jsonAdditonalOptions)
 {
     StormReplayResult stormReplayResult = StormReplay.Parse(replayPath, parseOptions);
+
+    if (stormReplayResult.Status == StormReplayParseStatus.Exception)
+        _exitCode = 1;
 
     JsonResultLine(stormReplayResult);
 
@@ -412,6 +437,9 @@ static async Task JsonParse(string replayPath, ParseOptions parseOptions, JsonAd
 static async Task JsonPregameParse(string replayPath, ParsePregameOptions parsePregameOptions, JsonAdditonalOptions jsonAdditonalOptions)
 {
     StormReplayPregameResult stormReplayPregameResult = StormReplayPregame.Parse(replayPath, parsePregameOptions);
+
+    if (stormReplayPregameResult.Status == StormReplayPregameParseStatus.Exception)
+        _exitCode = 1;
 
     JsonPregameResultLine(stormReplayPregameResult);
 
@@ -784,6 +812,9 @@ static void PregameParse(string battlelobbyPath)
 {
     StormReplayPregameResult stormReplayPregameResult = StormReplayPregame.Parse(battlelobbyPath);
 
+    if (stormReplayPregameResult.Status == StormReplayPregameParseStatus.Exception)
+        _exitCode = 1;
+
     PregameResultLine(stormReplayPregameResult);
 
     if (_failed)
@@ -1088,4 +1119,7 @@ public partial class Program
     private static bool _showPlayerStats = false;
 
     private static bool _failed = false;
+
+    // set to 1 when any file is missing or could not be parsed
+    private static int _exitCode = 0;
 }

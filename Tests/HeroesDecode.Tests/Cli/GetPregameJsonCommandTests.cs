@@ -76,6 +76,7 @@ public class GetPregameJsonCommandTests
 
         CliResult result = await CliRunner.RunAsync("get-pregame-json", "-p", filePath, "--no-json-display");
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.AreEqual("Exception", result.Lines[0]);
     }
 }

@@ -120,6 +120,7 @@ public class ReplayCommandTests
 
         CliResult result = await CliRunner.RunAsync("-p", filePath, "--result-only");
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.AreEqual("Exception [invalid.StormReplay] [0.0.0.0]", result.Output.Trim());
     }
 
@@ -135,6 +136,7 @@ public class ReplayCommandTests
 
         string[] results = [.. result.Lines.Where(x => x.Length > 0)];
 
+        Assert.AreEqual(0, result.ExitCode);
         Assert.HasCount(2, results);
         Assert.Contains("Success [first.StormReplay] [2.47.0.75589]", results);
         Assert.Contains("TryMeMode [second.StormReplay] [2.55.17.98025]", results);
@@ -152,6 +154,7 @@ public class ReplayCommandTests
 
         CliResult result = await CliRunner.RunAsync("-p", directory.FullPath);
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.HasCount(2, result.Lines.Where(x => x == "Exception"));
         Assert.HasCount(1, result.Lines.Where(x => x == "Team Blue (Winner)"));
         Assert.HasCount(10, result.Lines.Where(x => x.Contains("Hero Name: ")));
@@ -172,12 +175,41 @@ public class ReplayCommandTests
     }
 
     [TestMethod]
+    [DataRow(new string[] { })]
+    [DataRow(new[] { "get-json" })]
+    public async Task LastInMissingDirectoryTest(string[] command)
+    {
+        using TempDirectory directory = new();
+
+        CliResult result = await CliRunner.RunAsync([.. command, "-p", directory.GetPath("missing", "[last]")]);
+
+        Assert.AreEqual(1, result.ExitCode);
+        Assert.AreEqual("No file or directory found.", result.Output.Trim());
+        Assert.AreEqual(string.Empty, result.Error.Trim());
+    }
+
+    [TestMethod]
+    [DataRow(new string[] { })]
+    [DataRow(new[] { "get-json" })]
+    public async Task DirectoryWithNoReplaysTest(string[] command)
+    {
+        using TempDirectory directory = new();
+        directory.CopyFile(TestFiles.AIReplay, "nested", "ignored.txt");
+
+        CliResult result = await CliRunner.RunAsync([.. command, "-p", directory.FullPath]);
+
+        Assert.AreEqual(1, result.ExitCode);
+        Assert.AreEqual("No file found.", result.Output.Trim());
+    }
+
+    [TestMethod]
     public async Task LastWithNoReplaysTest()
     {
         using TempDirectory directory = new();
 
         CliResult result = await CliRunner.RunAsync("-p", directory.GetPath("[last]"));
 
+        Assert.AreEqual(1, result.ExitCode);
         Assert.AreEqual("No file found.", result.Output.Trim());
     }
 }
