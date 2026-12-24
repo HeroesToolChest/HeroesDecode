@@ -2,5 +2,8 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/HeroesDecode.Tests/HeroesDecode.Tests.csproj" Id="5abf2e05-4aa6-4268-8f48-da554d53879f" />
+  </Folder>
   <Project Path="HeroesDecode/HeroesDecode.csproj" />
 </Solution>

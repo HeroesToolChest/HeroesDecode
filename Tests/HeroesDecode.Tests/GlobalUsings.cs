@@ -1,0 +1,10 @@
+global using Heroes.StormReplayParser;
+global using Heroes.StormReplayParser.GameEvent;
+global using Heroes.StormReplayParser.MessageEvent;
+global using Heroes.StormReplayParser.Player;
+global using Heroes.StormReplayParser.Pregame.Player;
+global using Heroes.StormReplayParser.Replay;
+global using Heroes.StormReplayParser.TrackerEvent;
+global using HeroesDecode.Extensions;
+global using HeroesDecode.Models;
+global using System.Text.Json;
