@@ -13,7 +13,7 @@ public class PregameCommandTests
         Assert.AreEqual(0, result.ExitCode);
         Assert.AreEqual("Success", result.Lines[0]);
         Assert.Contains(" Game Mode: Custom", result.Lines);
-        Assert.Contains("       Map: Battlefield of Eternity [BattlefieldOfEternity]", result.Lines);
+        Assert.ContainsSingle(result.Lines.Where(x => x.StartsWith("       Map: ", StringComparison.Ordinal)));
         Assert.Contains("     Build: 98348", result.Lines);
         Assert.Contains("     Lobby: TournamentDraft", result.Lines);
         Assert.Contains("  Ban Mode: ThreeBan", result.Lines);

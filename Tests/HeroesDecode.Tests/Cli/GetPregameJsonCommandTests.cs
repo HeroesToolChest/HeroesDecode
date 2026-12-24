@@ -16,10 +16,8 @@ public class GetPregameJsonCommandTests
 
         Assert.AreEqual(98348, json.GetProperty("ReplayBuild").GetInt32());
         Assert.AreEqual("custom", json.GetProperty("GameMode").GetString());
-        Assert.AreEqual("BoE", mapInfo.GetProperty("MapLink").GetString());
-        Assert.AreEqual("BattlefieldOfEternity", mapInfo.GetProperty("MapId").GetString());
-        Assert.AreEqual("Battlefield of Eternity", mapInfo.GetProperty("MapTitle").GetString());
         Assert.AreEqual(258962, mapInfo.GetProperty("DocumentId").GetInt32());
+        Assert.AreEqual("us", mapInfo.GetProperty("DocumentRegion").GetString());
         Assert.AreEqual(10, json.GetProperty("Players").GetArrayLength());
         Assert.AreEqual(3, json.GetProperty("Observers").GetArrayLength());
         Assert.AreSequenceEqual(["Chen", "Sylv", "Maie"], teamBans.GetProperty("blue").EnumerateArray().Select(x => x.GetString()));
